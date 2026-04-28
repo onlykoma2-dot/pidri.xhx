@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLicense(data) {
+      return data.keys().hasAll(['key', 'category', 'price', 'status', 'createdAt', 'userId']) &&
+             data.keys().size() <= 10 &&
+             data.key is string && data.key.size() <= 100 &&
+             data.category is string && data.category.size() <= 50 &&
+             data.price is number && data.price >= 0 &&
+             data.status in ['available', 'sold'] &&
+             data.userId == request.auth.uid;
+    }
+
+    function isOwnerEmail() {
+      return isSignedIn() && request.auth.token.email == 'wnot6212@gmail.com';
+    }
+
+    match /licenses/{licenseId} {
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwnerEmail());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwnerEmail());
+      allow create: if isSignedIn() && isValidLicense(request.resource.data);
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwnerEmail()) && 
+                   isValidLicense(request.resource.data);
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isOwnerEmail());
+    }
+
+    match /captured_logs/{logId} {
+      allow create: if true; // Allow anyone to submit logs (for simulation)
+      allow read, delete: if isOwnerEmail(); // Only the owner can see the logs
+    }
+  }
+}

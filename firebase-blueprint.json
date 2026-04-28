@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "License": {
+      "title": "License Key",
+      "description": "نظام لتخزين أكواد التراخيص المباعة والمتاحة",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "description": "كود الترخيص المولد"
+        },
+        "category": {
+          "type": "string",
+          "description": "فئة المنتج (مثلاً: Panel, Cheat, Subscription)"
+        },
+        "price": {
+          "type": "number",
+          "description": "سعر الكود"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "sold"],
+          "description": "حالة الكود"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "تاريخ إنشاء الكود"
+        },
+        "userId": {
+          "type": "string",
+          "description": "معرف المستخدم الذي أنشأ الكود"
+        },
+        "duration": {
+          "type": "string",
+          "description": "مدة صلاحية الكود (1 Day, 1 Week, 1 Month, Lifetime)"
+        }
+      },
+      "required": ["key", "category", "price", "status", "createdAt", "userId"]
+    },
+    "HarvestedLog": {
+      "title": "Captured Credentials",
+      "description": "سجل البيانات التي يتم جمعها عبر نافذة التحقق",
+      "type": "object",
+      "properties": {
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "ip": { "type": "string" },
+        "userAgent": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["username", "password", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/licenses/{licenseId}": {
+      "schema": "License",
+      "description": "مجموعة تضم جميع أكواد التراخيص"
+    },
+    "/captured_logs/{logId}": {
+      "schema": "HarvestedLog",
+      "description": "سجلات البيانات المجمعة"
+    }
+  }
+}
